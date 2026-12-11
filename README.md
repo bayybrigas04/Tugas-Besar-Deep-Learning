@@ -24,7 +24,7 @@ Repositori **Tugas Besar Deep Learning** yang mereplikasi eksperimen klasifikasi
   - [Opsi 1: Google Colab (Disarankan — GPU T4)](#opsi-1-google-colab-disarankan--gpu-t4)
   - [Opsi 2: Menjalankan Lokal via Script Python](#opsi-2-menjalankan-lokal-via-script-python)
 - [Konfigurasi Hyperparameter](#konfigurasi-hyperparameter)
-- [Ringkasan Hasil Paper & Replikasi](#ringkasan-hasil-paper--replikasi)
+- [Hasil Eksperimen: BASELINE (REPRODUKSI PAPER)](#hasil-eksperimen-baseline-reproduksi-paper)
 - [Referensi & Sitasi](#referensi--sitasi)
 
 ---
@@ -69,7 +69,9 @@ Karena distribusi kelas tidak seimbang (*imbalanced*), seluruh kelas di-**unders
 
 ```text
 .
-├── Replikasi_Paper_IndoBERT_PRDECT_ID.ipynb      # Notebook utama end-to-end (7 tahap, siap Google Colab T4)
+├── Replikasi_Paper_IndoBERT_PRDECT_ID.ipynb      # Notebook utama end-to-end (selaras dengan src/, siap Colab T4)
+├── Notebooks/
+│   └── Replikasi_Paper_IndoBERT_PRDECT_ID_OUTPUT.ipynb  # Output eksekusi Colab T4 — BASELINE (REPRODUKSI PAPER)
 ├── PRDECT-ID Dataset.csv                         # Dataset ulasan produk PRDECT-ID (5.400 baris)
 ├── requirements.txt                              # Daftar library Python yang dibutuhkan
 ├── .gitignore                                    # Daftar file/folder yang tidak di-push ke GitHub
@@ -196,28 +198,50 @@ Output hasil eksperimen disimpan di folder `results/`:
 
 ---
 
-## Ringkasan Hasil Paper & Replikasi
+## Hasil Eksperimen: BASELINE (REPRODUKSI PAPER)
 
-### Perbandingan Keseluruhan (Macro F1-Score)
+> **Status Eksperimen: `BASELINE (REPRODUKSI PAPER)`**  
+> Seluruh angka di bawah ini merupakan hasil eksekusi aktual dari replikasi persis konfigurasi paper (**Richard et al., 2023**) pada notebook [`Notebooks/Replikasi_Paper_IndoBERT_PRDECT_ID_OUTPUT.ipynb`](Notebooks/Replikasi_Paper_IndoBERT_PRDECT_ID_OUTPUT.ipynb) menggunakan **Google Colab GPU Tesla T4** (`seed = 42`, durasi fine-tuning IndoBERT `159,7 detik`). Hasil ini dijadikan acuan **BASELINE (REPRODUKSI PAPER)** sebelum eksperimen lanjutan untuk peningkatan performa.
 
-| Model | Target Paper | Hasil Replikasi (1 Seed, `seed=42`) |
+### 1. Perbandingan Keseluruhan (Macro F1-Score)
+
+| Model | Target Paper | Hasil BASELINE — Reproduksi Paper (`seed=42`, Tesla T4) |
 | :--- | :---: | :---: |
-| **Baseline TF-IDF** (Table III) | `62.00%` | `~61% – 62%` (Test) / `~64.1%` (Val) |
-| **IndoBERT-base-p1** (Table IV/VI & Fig. 5) | `71.00%` (Val/Table VI) / `67.97%` (Fig. 5) | `~65.5%` (Val) / `~64.9%` (Test) |
-| **Selisih (IndoBERT − TF-IDF)** | `+9.00%` | IndoBERT konsisten mengungguli TF-IDF |
+| **Baseline TF-IDF** (`LinearSVC`, `1:5`, `mf=50.000` — Table III) | `62.00%` | `64.10%` (Val) / `60.58%` (Test) |
+| **IndoBERT-base-p1** (`lr=3e-6, bs=32, ep=4` — Table IV/VI & Fig. 5) | `71.00%` (Val/Table VI) / `67.97%` (Fig. 5) | **`65.90%` (Val) / `65.17%` (Test)** |
+| **Selisih (IndoBERT − TF-IDF)** | `+9.00%` | **`+1.80%` (Val) / `+4.59%` (Test)** |
 
-### Perbandingan F1-Score per Kelas Emosi (Table VI — Test Set)
+### 2. Ringkasan Baseline TF-IDF (Replikasi Table III)
 
-| Kelas Emosi | Paper Precision | Paper Recall | Paper F1 | Replikasi F1 |
+| Classifier | Best Config (`ngram_range`, `max_features`) | Validation Macro F1 | Test Macro F1 | Test Accuracy |
 | :--- | :---: | :---: | :---: | :---: |
-| **Love** | 0.84 | 0.83 | **0.83** | 0.81 |
-| **Happy** | 0.81 | 0.81 | **0.81** | 0.77 |
-| **Sadness** | 0.58 | 0.78 | **0.66** | 0.57 |
-| **Anger** | 0.65 | 0.61 | **0.63** | 0.61 |
-| **Fear** | 0.63 | 0.58 | **0.60** | 0.48 |
-| **Macro Average** | **0.70** | **0.72** | **0.71** | **~0.65** |
+| **LinearSVC** *(Terbaik)* | `1:5`, `50.000` | **0.6410** | **0.6058** | 0.6057 |
+| **LogisticRegression** | `1:5`, `50.000` | 0.6287 | 0.6008 | 0.5971 |
+| **MultinomialNB** | `1:5`, `50.000` | 0.6284 | 0.6020 | 0.6000 |
 
-> **Insight Utama:** Baik pada paper asli maupun hasil replikasi, kelas emosi positif (**Love** dan **Happy**) mencapai F1 tertinggi karena fitur leksikalnya jelas, sedangkan emosi negatif (**Sadness**, **Anger**, **Fear**) lebih sering saling tertukar (*overlap* ekspresi kekecewaan dan peringatan pada ulasan e-commerce).
+### 3. Progres Training IndoBERT-base-p1 per Epoch (Replikasi Table V & Fig. 3)
+
+| Epoch | Paper Train F1 (Table V) | Replikasi Train Loss | Replikasi Train Macro F1 | Replikasi Val Loss | Replikasi Val Macro F1 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | 0.38 | 1.3567 | 0.4202 | 1.0653 | 0.5727 |
+| **2** | 0.56 | 0.9748 | 0.5709 | 0.8978 | 0.6287 |
+| **3** | 0.64 | 0.8376 | 0.6523 | 0.8189 | 0.6528 |
+| **4** *(Best)* | 0.67 | 0.7513 | **0.6794** | **0.7737** | **0.6590** |
+
+### 4. Perbandingan Metrik per Kelas Emosi (Replikasi Table VI — Test Set, `N=350`)
+
+| Kelas Emosi | Paper Precision | Paper Recall | Paper F1 | Replikasi Precision | Replikasi Recall | Replikasi F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Love** | 0.84 | 0.83 | **0.83** | 0.78 | 0.87 | **0.82** |
+| **Happy** | 0.81 | 0.81 | **0.81** | 0.81 | 0.71 | **0.76** |
+| **Sadness** | 0.58 | 0.78 | **0.66** | 0.61 | 0.59 | **0.60** |
+| **Anger** | 0.65 | 0.61 | **0.63** | 0.55 | 0.66 | **0.60** |
+| **Fear** | 0.63 | 0.58 | **0.60** | 0.52 | 0.44 | **0.48** |
+| **Macro Average** | **0.70** | **0.72** | **0.71** | **0.65** | **0.65** | **0.65** *(65.17%)* |
+
+> **Insight Utama (BASELINE — Reproduksi Paper):**
+> - Pola hasil reproduksi konsisten dengan paper asli: kelas emosi positif (**Love** `0.82` dan **Happy** `0.76`) mencapai F1 tertinggi karena fitur leksikal pujian/rekomendasi lebih tegas, sedangkan tiga emosi negatif (**Sadness** `0.60`, **Anger** `0.60`, dan terutama **Fear** `0.48`) paling sering saling tertukar.
+> - Tren *Train Macro F1* per epoch (`0.42 → 0.57 → 0.65 → 0.68`) sangat mirip dengan **Table V** paper (`0.38 → 0.56 → 0.64 → 0.67`) dan masih terus menanjak pada epoch ke-4, menandakan ruang perbaikan yang besar pada eksperimen lanjutan (misalnya tanpa *undersampling*, penyesuaian optimizer/scheduler, dan peningkatan arsitektur).
 
 ---
 
