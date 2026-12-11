@@ -1,0 +1,100 @@
+# ==============================================================================
+# Python Virtual Environments & Bytecode
+# ==============================================================================
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Packaging & Distribution
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==============================================================================
+# Jupyter Notebook
+# ==============================================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ==============================================================================
+# Model Checkpoints, Weights & Caches (Large Files > GitHub 100MB Limit)
+# ==============================================================================
+models/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+*.h5
+*.onnx
+.cache/
+.huggingface/
+
+# ==============================================================================
+# External Auto-Downloaded Data
+# (otomatis diunduh ulang oleh script/notebook dari nasalsabila/kamus-alay)
+# ==============================================================================
+data/colloquial-indonesian-lexicon.csv
+colloquial-indonesian-lexicon.csv
+
+# ==============================================================================
+# Logs, Experiment Tracking & Environment Secrets
+# ==============================================================================
+*.log
+logs/
+runs/
+wandb/
+mlruns/
+.env
+.env.*
+
+# ==============================================================================
+# Testing, Linting & Type Checking Caches
+# ==============================================================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# IDE, Editor, OS & MS Office Temporary Files
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*.pptx
+~$*.docx
+~$*.xlsx
+
+# ==============================================================================
+# Opsional: Hapus tanda '#' jika tidak ingin push file berikut ke GitHub
+# ==============================================================================
+# Emotion-Recognition-Model-using-Product-Review-from-Indonesia-Marketplace.pdf
+# Presentasi_Replikasi_IndoBERT_PRDECT_ID.pptx
+# PRDECT-ID Dataset.csv
+# results/
