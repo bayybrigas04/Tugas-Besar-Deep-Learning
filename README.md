@@ -243,7 +243,102 @@ Output hasil eksperimen disimpan di folder `results/`:
 > - Pola hasil reproduksi konsisten dengan paper asli: kelas emosi positif (**Love** `0.82` dan **Happy** `0.76`) mencapai F1 tertinggi karena fitur leksikal pujian/rekomendasi lebih tegas, sedangkan tiga emosi negatif (**Sadness** `0.60`, **Anger** `0.60`, dan terutama **Fear** `0.48`) paling sering saling tertukar.
 > - Tren *Train Macro F1* per epoch (`0.42 → 0.57 → 0.65 → 0.68`) sangat mirip dengan **Table V** paper (`0.38 → 0.56 → 0.64 → 0.67`) dan masih terus menanjak pada epoch ke-4, menandakan ruang perbaikan yang besar pada eksperimen lanjutan (misalnya tanpa *undersampling*, penyesuaian optimizer/scheduler, dan peningkatan arsitektur).
 
+
 ---
+
+
+# Hasil Eksperimen 2 : Optimasi Training IndoBERT
+
+> Eksperimen 2 menggunakan model `indobenchmark/indobert-base-p1` dan membandingkan strategi pelatihan baru terhadap konfigurasi kontrol E1c dari Eksperimen 1. Seluruh konfigurasi dijalankan dengan tiga random seed (`42`, `123`, `2024`) menggunakan pembagian data validasi dan uji yang sama.
+
+## 1. Tujuan Eksperimen
+
+Eksperimen 2 bertujuan menguji pengaruh perubahan optimizer, learning rate, scheduler, jumlah epoch, dan label smoothing terhadap performa IndoBERT.
+
+Perubahan utama dari konfigurasi E1c:
+1. Optimizer diubah dari `Adam(lr=3e-6)` menjadi `AdamW(lr=2e-5, weight_decay=0.01)`.
+2. Menggunakan *linear warmup* sebesar 10% dari total langkah training, dilanjutkan *cosine decay*.
+3. Menguji pelatihan selama 6 dan 8 epoch.
+4. Menggunakan *label smoothing* sebesar `0.1` pada konfigurasi yang diuji dengan smoothing.
+
+## 2. Data dan Konfigurasi Pelatihan
+
+Data latih penuh setelah pembersihan duplikasi berjumlah **4.621 ulasan**. Data validasi berjumlah **349 ulasan**, sedangkan data uji berjumlah **350 ulasan**. Pembagian validasi dan uji dipertahankan sama dengan eksperimen sebelumnya.
+
+| Parameter | Nilai |
+| :--- | :--- |
+| Pre-trained Model | `indobenchmark/indobert-base-p1` |
+| Batch Size | `32` |
+| Max Sequence Length | `256` |
+| Optimizer E2 | `AdamW` |
+| Learning Rate E2 | `2e-5` |
+| Weight Decay | `0.01` |
+| Scheduler | Linear Warmup + Cosine Decay |
+| Warmup Ratio | `0.10` |
+| Label Smoothing | `0.1` pada E2_6 dan E2_8 |
+| Random Seed | `42`, `123`, `2024` |
+
+## 3. Konfigurasi yang Dibandingkan
+
+| Kode | Optimizer dan Scheduler | Epoch | Label Smoothing | Fungsi |
+| :--- | :--- | :---: | :---: | :--- |
+| **E1c** | Adam (`3e-6`), tanpa scheduler | 4 | 0 | Kontrol dari Eksperimen 1 |
+| **E2a** | AdamW (`2e-5`), warmup + cosine | 8 | 0 | Menguji optimizer dan scheduler |
+| **E2_6** | AdamW (`2e-5`), warmup + cosine | 6 | 0.1 | Menguji label smoothing dengan 6 epoch |
+| **E2_8** | AdamW (`2e-5`), warmup + cosine | 8 | 0.1 | Menguji label smoothing dengan 8 epoch |
+
+## 4. Hasil Perbandingan Keseluruhan
+
+Nilai berikut merupakan ringkasan hasil tiga seed. `Validation Macro F1` dan `Test Macro F1` ditampilkan sebagai rata-rata; standar deviasi test juga dilaporkan untuk menunjukkan variasi hasil antar-seed.
+
+| Konfigurasi | Validation Macro F1 (mean) | Validation F1 (std) | Test Macro F1 (mean) | Test F1 (std) | Test Accuracy |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **E1c (Kontrol)** | **0.6907** | 0.0112 | **0.6843** | 0.0134 | **0.6838** |
+| E2a | 0.6799 | 0.0048 | 0.6745 | 0.0114 | 0.6733 |
+| E2_6 | 0.6832 | 0.0037 | 0.6743 | 0.0138 | 0.6743 |
+| **E2_8 (Terpilih di E2)** | 0.6888 | 0.0087 | 0.6676 | 0.0093 | 0.6676 |
+
+E2_8 dipilih sebagai konfigurasi terbaik di antara kandidat Eksperimen 2 (`E2a`, `E2_6`, dan `E2_8`) berdasarkan Validation Macro F1 tertinggi pada kandidat yang menggunakan label smoothing, yaitu **0.6888**. Pemilihan konfigurasi menggunakan data validasi, bukan data uji.
+
+## 5. F1-Score per Kelas pada Data Uji
+
+Nilai berikut merupakan rata-rata F1-score per kelas dari tiga seed.
+
+| Kelas Emosi | E1c (Kontrol) | E2a | E2_6 | E2_8 |
+| :--- | :---: | :---: | :---: | :---: |
+| Sadness | 0.599 | 0.582 | 0.596 | 0.578 |
+| Anger | **0.651** | 0.630 | 0.597 | 0.576 |
+| Love | **0.826** | 0.810 | 0.808 | 0.816 |
+| Fear | 0.567 | **0.572** | **0.572** | **0.572** |
+| Happy | 0.778 | 0.778 | **0.798** | 0.796 |
+
+Hasil menunjukkan bahwa perubahan konfigurasi tidak meningkatkan seluruh kelas secara bersamaan. E1c masih memperoleh F1 tertinggi pada kelas Anger dan Love, sedangkan E2_6 dan E2_8 memperoleh F1 Happy yang lebih tinggi dibandingkan E1c.
+
+## 6. Analisis Perubahan Konfigurasi
+
+Perubahan dihitung dengan mengurangkan nilai konfigurasi pembanding dari konfigurasi setelah perubahan.
+
+| Perbandingan | Perubahan | Δ Validation Macro F1 | Δ Test Macro F1 |
+| :--- | :--- | :---: | :---: |
+| E1c → E2a | AdamW + warmup/cosine, 8 epoch, tanpa smoothing | -0.0107 | -0.0098 |
+| E2a → E2_8 | Penambahan label smoothing 0.1 (sama-sama 8 epoch) | +0.0088 | -0.0069 |
+| E2_6 → E2_8 | Penambahan epoch dari 6 menjadi 8 | +0.0056 | -0.0067 |
+| E1c → E2_8 | Perbandingan kontrol dengan konfigurasi E2 terpilih | -0.0019 | -0.0167 |
+
+Hasil tersebut memperlihatkan bahwa peningkatan Validation Macro F1 tidak selalu diikuti peningkatan Test Macro F1. Penambahan label smoothing dan epoch meningkatkan nilai validasi pada perbandingan yang ditampilkan, tetapi nilai test justru menurun.
+
+## 7. Kesimpulan Eksperimen 2
+
+1. Penggunaan AdamW dengan learning rate `2e-5` dan scheduler warmup/cosine belum meningkatkan performa dibandingkan kontrol E1c.
+2. Label smoothing meningkatkan Validation Macro F1 pada perbandingan E2a ke E2_8, tetapi tidak meningkatkan Test Macro F1.
+3. Penambahan epoch dari 6 menjadi 8 juga meningkatkan Validation Macro F1, tetapi Test Macro F1 menurun.
+4. E2_8 merupakan konfigurasi terpilih di antara kandidat Eksperimen 2 berdasarkan Validation Macro F1 sebesar `0.6888`.
+5. Test Macro F1 E2_8 sebesar `0.6676 ± 0.0093`, lebih rendah daripada E1c sebesar `0.6843 ± 0.0134`.
+
+**Kesimpulan:** Eksperimen 2 belum menghasilkan peningkatan performa pada data uji dibandingkan konfigurasi kontrol E1c dari Eksperimen 1. Hasil ini menunjukkan bahwa perubahan optimizer, scheduler, label smoothing, dan jumlah epoch yang diuji belum cukup untuk meningkatkan generalisasi model pada dataset PRDECT-ID. E2_8 tetap dipilih sebagai konfigurasi terbaik khusus di antara kandidat Eksperimen 2 berdasarkan hasil validasi.
+
+
+--- 
 
 ## Referensi & Sitasi
 
