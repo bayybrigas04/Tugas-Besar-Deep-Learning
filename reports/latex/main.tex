@@ -1,0 +1,565 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ===== Paket Dasar & Tipografi =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,top=1.9cm,bottom=2.5cm,left=1.5cm,right=1.5cm,columnsep=0.65cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{indentfirst}
+\usepackage{cuted}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\definecolor{rowhl}{HTML}{F2F6FA}
+
+% ===== Format Bab & Sub-bab (Sesuai Referensi: 1. Bold, 1.1. Italic Non-Bold) =====
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries}
+  {\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{5pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\itshape}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+
+% ===== Format Caption Table (TABLE I.) & Figure (Fig. 1.) =====
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup[table]{
+  name=TABLE,
+  labelsep=period,
+  font={footnotesize},
+  labelfont={sc},
+  justification=centering,
+  skip=4pt
+}
+\captionsetup[figure]{
+  name=Fig.,
+  labelsep=period,
+  font={footnotesize},
+  justification=justified,
+  skip=5pt
+}
+
+% ===== Indentasi Paragraf & Spasi =====
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+
+% ===== Header & Footer =====
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Laporan Tugas Besar Deep Learning --- Pengenalan Emosi PRDECT-ID (IndoBERT), Tahun 2026}
+\fancyfoot[R]{\footnotesize\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\footnotesize Laporan Tugas Besar Deep Learning --- Pengenalan Emosi PRDECT-ID (IndoBERT), Tahun 2026}%
+  \fancyfoot[R]{\footnotesize\thepage}%
+}
+
+% ===== Nama Daftar Pustaka =====
+\renewcommand{\refname}{Daftar Pustaka}
+
+\begin{document}
+
+% ===== Judul & Penulis (1 Kolom Penuh di Atas 2 Kolom) =====
+\twocolumn[
+  \begin{center}
+    {\LARGE\bfseries Emotion Recognition Model using Product Review \\ from Indonesia Marketplace \par}
+    \vspace{8pt}
+    {\normalsize Bayu Brigas Novaldi [123140072], Silvia [123140133], \\ Rifka Priseilla Br Silitonga [123140024], Martino Kelvin [123140165] \par}
+    \vspace{4pt}
+    {\small Program Studi Teknik Informatika \\ Fakultas Teknologi Industri \\ Institut Teknologi Sumatera, Jalan Terusan Ryacudu \\ E-mail: bayu.123140072@student.itera.ac.id, silvia.123140133@student.itera.ac.id, rifka.123140024@student.itera.ac.id, martino.123140165@student.itera.ac.id \par}
+  \end{center}
+  \vspace{10pt}
+]
+
+% ===== Abstract & Keywords =====
+\noindent\textbf{\textit{Abstract}---Ulasan produk di \textit{marketplace} Indonesia banyak memuat bahasa informal, singkatan, kata slang, tanda baca ekspresif, dan emoji. Penelitian ini mereproduksi model \textit{emotion classification} lima kelas emosi dasar Shaver (\textit{Love}, \textit{Happiness}, \textit{Anger}, \textit{Sadness}, dan \textit{Fear}) pada dataset PRDECT-ID berdasarkan studi Richard \textit{et al.} (2023), lalu menjalankan tiga tahap \textit{ablation study} berantai (B0 $\rightarrow$ E1 $\rightarrow$ E2 $\rightarrow$ E3) beserta evaluasi \textit{rollback} ke model terbaik. Pada tahap \textit{baseline} (B0), \textit{fine-tuning} IndoBERT-base-p1 dengan \textit{random undersampling} (3.495 data), \textit{Adam} (\textit{lr} = 3e-6), dan 4 \textit{epoch} menghasilkan \textit{Validation Macro F1} 65,90\% dan \textit{Test Macro F1} 65,17\%, lebih tinggi +4,59\% dibanding \textit{baseline} TF-IDF terbaik (\textit{LinearSVC}, 60,58\%). Untuk eksperimen lanjutan (E1--E3), kami menerapkan \textit{data leakage removal} (membuang 80 sampel latih yang identik maupun \textit{near-duplicate} terhadap \textit{validation}/\textit{test set}), mengunci \textit{split} dengan \textit{hash} MD5, serta mengevaluasi seluruh model pada tiga \textit{random seed} (42, 123, 2024). Pada Eksperimen 1 (E1), penggunaan data penuh bersih (4.621 data latih), \textit{preprocessing} v2 (mempertahankan !/?, token penanda kapital, dan konversi emoji), serta \textit{Class-Weighted Focal Loss} (E1c) menaikkan \textit{Validation Macro F1} menjadi 69,07\% dan \textit{Test Macro F1} menjadi 68,43\% $\pm$ 1,34\% (+5,03\% dibanding kontrol bebas \textit{leakage} E0, sekaligus melampaui \textit{confusion matrix} Fig. 5 paper sebesar 67,97\% dan skor kelas \textit{Anger} paper). Pada Eksperimen 2 (E2), penggantian optimizer menjadi \textit{AdamW} (\textit{lr} = 2e-5) dengan \textit{warmup}/\textit{cosine decay}, 6--8 \textit{epoch}, dan \textit{label smoothing} 0,1 belum melampaui E1c (terbaik internal E2\_8: Val 68,88\%, Test 66,76\%) karena \textit{overfitting} mulai \textit{epoch} 3--4. Pada Eksperimen 3 (E3), penggantian \textit{CLS pooler} menjadi \textit{Mean Pooling} menurunkan \textit{Validation Macro F1} baik di atas resep E2 (E3\_6: 66,21\%; E3\_8: 65,94\%) maupun saat \textit{rollback} langsung ke E1c (E3\_E1c: Val 65,58\%, Test 65,54\%, turun pada 3/3 \textit{seed}) karena sinyal kata kunci kelas \textit{Anger} teredam oleh rata-rata token. Model E1c dipilih sebagai konfigurasi terbaik dengan peningkatan terbesar berasal dari perbaikan data, \textit{preprocessing}, dan \textit{loss weighting}.}
+
+\vspace{4pt}
+\noindent\textbf{\textit{Keywords}---\textit{emotion recognition}; \textit{product review}; PRDECT-ID; IndoBERT; TF-IDF; \textit{ablation study}; \textit{focal loss}; \textit{mean pooling}.}
+\vspace{4pt}
+
+% ===== Isi Utama Paper =====
+
+\section{Pendahuluan}
+
+Ulasan produk di \textit{e-commerce} Indonesia seperti Tokopedia mengandung sinyal afektif yang lebih spesifik daripada sekadar sentimen positif atau negatif \cite{ref1}. Mengacu pada taksonomi leksikon emosi bahasa Indonesia dari Shaver \textit{et al.} \cite{ref3}, emosi konsumen dapat dipetakan ke lima kelas dasar, yaitu \textit{love}, \textit{happiness}, \textit{anger}, \textit{sadness}, dan \textit{fear}. Klasifikasi emosi otomatis pada ulasan produk membantu penjual dan penyedia platform mengidentifikasi keluhan kualitas barang, dugaan produk palsu, hingga tingkat kepuasan pembeli.
+
+Richard \textit{et al.} (2023) \cite{ref1} membangun model \textit{emotion classification} pada dataset \textit{Product Reviews Dataset for Emotions Classification Tasks} (PRDECT-ID) \cite{ref2} dengan membandingkan \textit{baseline} TF-IDF dan \textit{fine-tuning} \textit{pretrained language model} IndoBERT-base-p1 \cite{ref7}. Melalui \textit{preprocessing} teks, \textit{random undersampling}, dan \textit{hyperparameter tuning}, konfigurasi terbaik mereka (\textit{Adam}, \textit{lr} = 3e-6, \textit{batch size} = 32, 4 \textit{epoch}) dilaporkan mencapai \textit{Macro F1-Score} 71\%, unggul 9\% di atas TF-IDF (62\%) \cite{ref1}.
+
+Reproduksi studi tersebut menghadapi beberapa kendala praktis. Versi publik PRDECT-ID (5.400 baris) berbeda dari \textit{snapshot} pada paper (5.201 baris), kode sumber serta kamus slang persis tidak dipublikasikan, dan \textit{random undersampling} membuang 35,3\% data latih yang masih berguna bagi model \textit{Transformer}. Selain itu, ulasan pendek yang berulang lintas \textit{train}, \textit{validation}, dan \textit{test set} berisiko menimbulkan \textit{data leakage}. Oleh karena itu, kami terlebih dahulu mereplikasi \textit{baseline} paper \cite{ref1} sebagai titik acuan (B0), lalu menjalankan tiga tahap \textit{ablation study} berantai (E1, E2, dan E3) beserta evaluasi \textit{rollback} E3 ke model terbaik E1 pada \textit{validation} dan \textit{test split} yang dikunci identik serta bebas \textit{data leakage}.
+
+\section{Tinjauan Pustaka}
+
+\subsection{Emotion Classification pada Teks Bahasa Indonesia}
+
+\textit{Emotion classification} memetakan teks ke label emosi diskret yang lebih rinci daripada \textit{sentiment analysis}. Pada teks berbahasa Indonesia, Saputri \textit{et al.} \cite{ref4} menyusun korpus Twitter berlabel lima emosi Shaver dan mencapai \textit{F1-Score} 69,73\% menggunakan \textit{Logistic Regression}. Pada teks percakapan berbahasa Inggris, Luo dan Wang \cite{ref5} menerapkan \textit{fine-tuning} BERT \cite{ref6} pada dataset EmotionPush (66,70\%) dan Friends TV Series (69,90\%). Untuk domain \textit{e-commerce} Indonesia, Sutoyo \textit{et al.} \cite{ref2} merilis dataset PRDECT-ID yang diambil dari 29 kategori produk Tokopedia dan dianotasi dengan validasi psikolog klinis.
+
+\subsection{TF-IDF dan IndoBERT}
+
+Representasi \textit{Term Frequency--Inverse Document Frequency} (TF-IDF) menghitung bobot kemunculan \textit{n-gram} secara leksikal. Metode ini cepat dan cukup baik menangkap kata kunci eksplisit, tetapi tidak memodelkan konteks kalimat, negasi, maupun variasi slang yang umum pada ulasan produk Indonesia. Sebaliknya, BERT (\textit{Bidirectional Encoder Representations from Transformers}) \cite{ref6} mempelajari representasi token kontekstual dua arah melalui \textit{Masked Language Modeling} dan \textit{Next Sentence Prediction}. Wilie \textit{et al.} \cite{ref7} merilis \textit{benchmark} IndoNLU beserta IndoBERT-base-p1 (12 \textit{Transformer layers}, \textit{hidden size} 768, \textasciitilde{}124,5 juta parameter) yang dilatih pada korpus Indo4B (\textasciitilde{}4 miliar kata). Richard \textit{et al.} \cite{ref1} menerapkan \textit{fine-tuning} IndoBERT-base-p1 pada PRDECT-ID dan memperoleh hasil lebih tinggi dibandingkan TF-IDF.
+
+\subsection{Class Imbalance, Fine-Tuning Optimization, dan Pooling}
+
+Dataset ulasan \textit{marketplace} umumnya mengalami \textit{class imbalance} karena ulasan positif (\textit{Happy}) jauh lebih banyak dibanding ulasan negatif (\textit{Anger}). \textit{Random undersampling} menyeimbangkan jumlah sampel per kelas, tetapi menghilangkan banyak variasi teks yang dibutuhkan model berkapasitas besar. Pendekatan alternatifnya adalah mempertahankan seluruh data latih sambil memberi bobot pada \textit{loss function} melalui \textit{Class-Weighted Cross-Entropy} atau \textit{Focal Loss} \cite{ref8} yang menekan kontribusi \textit{loss} dari contoh mudah dan memfokuskan \textit{gradient update} pada contoh sulit.
+
+Pada tahap \textit{fine-tuning}, Loshchilov dan Hutter \cite{ref9} mengusulkan \textit{AdamW} dengan \textit{decoupled weight decay} yang lazim dikombinasikan dengan \textit{learning rate scheduler} (\textit{linear warmup} dan \textit{cosine decay}), sementara \textit{label smoothing} \cite{ref10} digunakan untuk mengurangi \textit{overconfidence} logit. Pada sisi \textit{classification head}, Reimers dan Gurevych \cite{ref11} menunjukkan bahwa \textit{Mean Pooling} atas vektor token non-\textit{padding} dapat mengungguli token [CLS] tunggal pada tugas \textit{sentence embedding}. Namun, perilaku \textit{AdamW}, \textit{label smoothing}, dan \textit{Mean Pooling} pada dataset ulasan berukuran menengah (\textasciitilde{}4.600 baris) tetap bergantung pada karakteristik data sehingga perlu diverifikasi lewat \textit{ablation study}.
+
+\section{Metodologi dan Rancangan Eksperimen}
+
+\subsection{Dataset PRDECT-ID}
+
+Penelitian ini menggunakan rilis publik dataset PRDECT-ID (\textit{PRDECT-ID Dataset.csv}) \cite{ref2} berisi 5.400 ulasan dari 29 kategori produk Tokopedia. Dari 11 kolom yang tersedia, kami mengambil kolom \textit{Customer Review} sebagai input teks dan \textit{Emotion} sebagai label lima kelas. Perbandingan distribusi kelas antara dataset publik lokal (5.400 ulasan) dan \textit{snapshot} pada Fig. 2 paper rujukan (5.201 ulasan) \cite{ref1} ditunjukkan pada Table I dan Fig. 1.
+
+\begin{table}[htbp]
+\centering
+\caption{Distribusi Kelas Emosi Dataset PRDECT-ID (Lokal vs Paper)}
+\label{tab:dist}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l l c c}
+\toprule
+\textbf{Kelas Emosi} & \textbf{Karakteristik Utama \cite{ref1}} & \textbf{Lokal (N)} & \textbf{Paper \cite{ref1}} \\
+\midrule
+\textbf{Happy} & Pujian, puas atas produk/penjual & 1.770 & 1.664 \\
+\textbf{Sadness} & Kekecewaan dan penyesalan & 1.202 & 1.146 \\
+\textbf{Fear} & Keraguan mutu dan peringatan & 920 & 886 \\
+\textbf{Love} & Hiperbola, suka, rekomendasi & 809 & 818 \\
+\textbf{Anger} & Umpatan, komplain, kapital, ! & 699 & 687 \\
+\midrule
+\textbf{Total} & \textbf{29 kategori Tokopedia} & \textbf{5.400} & \textbf{5.201} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\columnwidth]{figures/fig1_data_distribution.png}
+\caption{Distribusi lima kelas emosi pada dataset publik PRDECT-ID (5.400 ulasan) yang direplikasi dari Fig. 2 paper rujukan.}
+\label{fig:dist}
+\end{figure}
+
+\subsection{Baseline Reproduksi Paper (B0)}
+
+Tahap \textit{baseline} (B0) mengikuti alur Richard \textit{et al.} \cite{ref1}. Pada \textit{preprocessing} v1, teks melalui \textit{lowercasing} (\textit{case folding}), penghapusan URL dan karakter non-ASCII termasuk emoji dengan \textit{regex}, normalisasi reduplikasi angka (mis. \textit{hati2} menjadi \textit{hati hati}), penghapusan angka dan tanda baca, tokenisasi spasi, normalisasi kata slang menggunakan Kamus Alay \cite{ref12} terfilter (4.330 entri aktif dengan \textit{blocklist} istilah \textit{e-commerce} seperti \textit{original}, \textit{packing}, \textit{seller}, \textit{ongkir} serta \textit{override} domain), dan normalisasi \textit{character elongation} (mis. \textit{hijabnyaaa} menjadi \textit{hijabnya}).
+
+Untuk menangani \textit{class imbalance} sesuai Section III.E paper \cite{ref1}, seluruh kelas di-\textit{undersampling} mengikuti kelas minoritas (\textit{Anger} = 699) menjadi 3.495 ulasan, lalu dibagi dengan \textit{stratified split} 80\%/10\%/10\% (\textit{seed} = 42) menghasilkan 2.796 \textit{training}, 349 \textit{validation}, dan 350 \textit{test} sampel (70 sampel per kelas). Proporsi 80/10/10 ini cocok dengan \textit{test set} pada Fig. 5 paper \cite{ref1} yang berjumlah 343 sampel (10\% dari 687 $\times$ 5 = 3.435).
+
+Pada \textit{baseline} TF-IDF, kami menjalankan \textit{grid search} untuk \textit{max\_features} $\in$ \{50.000, 100.000, 150.000\} dan \textit{ngram\_range} $\in$ \{(1,1) hingga (1,5)\}. Karena paper \cite{ref1} tidak menyebutkan \textit{classifier} spesifik di atas TF-IDF, kami menguji \textit{MultinomialNB}, \textit{LogisticRegression} (\textit{max\_iter} = 1000), dan \textit{LinearSVC}. Pada model utama, \textit{indobenchmark/indobert-base-p1} (\textit{AutoModelForSequenceClassification} dengan \textit{CLS pooler}) di-\textit{fine-tune} selama 4 \textit{epoch} dengan \textit{Adam} (\textit{lr} = 3e-6), \textit{batch size} 32, \textit{dynamic padding} (\textit{max\_length} = 256), dan \textit{deterministic cuDNN} (\textit{seed} = 42). \textit{Best checkpoint} dipilih berdasarkan \textit{Validation Macro F1} sebelum dievaluasi pada \textit{test set}.
+
+\subsection{Protokol Split dan Pencegahan Data Leakage}
+
+Agar eksperimen E1 hingga E3 dapat dibandingkan secara adil (\textit{apple-to-apple}) dengan B0, \textit{validation set} (349 sampel) dan \textit{test set} (350 sampel) dari \textit{baseline split} (\textit{split\_seed} = 42) dipertahankan persis sama. Seluruh ulasan di luar kedua partisi tersebut (4.701 sampel) membentuk \textit{full training set} mentah. Kami kemudian melakukan \textit{data leakage removal} dua tahap terhadap \textit{training set}: pertama, membuang 65 ulasan yang teksnya identik dengan \textit{validation} atau \textit{test set} setelah \textit{preprocessing} v1 maupun v2; kedua, membuang 15 ulasan \textit{near-duplicate} yang memiliki \textit{cosine similarity} TF-IDF karakter (3--5 \textit{gram}, \textit{sublinear TF}) $\ge$ 0,90 terhadap \textit{validation}/\textit{test set} untuk ulasan dengan panjang $\ge$ 4 kata.
+
+Total 80 sampel bocor dibuang dari \textit{full training set} sehingga tersisa 4.621 sampel bersih (\textit{Sadness} 1.049, \textit{Anger} 547, \textit{Love} 638, \textit{Fear} 771, \textit{Happy} 1.616). Daftar indeks baris bocor yang sama juga dibuang dari \textit{undersampled training set} untuk membentuk kontrol bersih E0 (2.740 sampel). Untuk mencegah ketidaksinkronan data antar-notebook, seluruh indeks \textit{split} diverifikasi menggunakan \textit{hash} MD5 (123828f4dace75fb95f34154b65ada7e). Seluruh eksperimen E1--E3 dijalankan pada tiga \textit{random seed} (42, 123, 2024). \textit{Validation loss} selalu dihitung menggunakan standar \textit{Cross-Entropy} tanpa bobot dan tanpa \textit{label smoothing}, sedangkan seleksi \textit{best checkpoint} dan konfigurasi pemenang hanya menggunakan \textit{Validation Macro F1}.
+
+\subsection{Rancangan Ablation Study (E1--E3)}
+
+Pengembangan model disusun sebagai \textit{ablation study} berantai dengan satu kelompok perubahan pada setiap tahap, sebagaimana dirangkum pada Table II. Setiap tahap menjalankan ulang kontrol dari tahap sebelumnya untuk memverifikasi reproduksibilitas.
+
+\begin{table}[htbp]
+\centering
+\caption{Rancangan dan Status Eksekusi Ablation Study (B0--E3)}
+\label{tab:design}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.55cm} c >{\raggedright\arraybackslash}p{4.25cm} c}
+\toprule
+\textbf{Tahap} & \textbf{PIC} & \textbf{Konfigurasi \& Perubahan Utama} & \textbf{Status} \\
+\midrule
+B0 (Baseline) & Bayu & TF-IDF \& IndoBERT-base-p1, undersampling (2.796), prep v1, CE, Adam 3e-6, 4 ep, 1 seed & Selesai \\
+Eksperimen 1 & Silvia & Clean full split (4.621) + prep v2 + Weighted CE / Weighted Focal ($\gamma$=2), 3 seed $\rightarrow$ E1c & Selesai \\
+Eksperimen 2 & Rifka & E1c + AdamW (2e-5, wd 0,01) + warmup 10\% / cosine + grad clip 1,0 + LS 0,1 + 6 \& 8 ep & Selesai \\
+Eksperimen 3 (via E2) & Martino & Resep E2 (E2\_6, E2\_8) + ganti CLS pooler $\rightarrow$ Mean Pooling (backbone tetap base-p1) & Selesai \\
+Eksperimen 3 (Rollback) & Tim & Rollback ke E1c + Mean Pooling (Adam 3e-6, 4 ep, LS 0) untuk isolasi bebas confounding & Selesai \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pada Eksperimen 1 (Silvia), kami menguji lima varian (E0, E1ce, E1a, E1b, E1c) dengan \textit{hyperparameter training} sama persis seperti B0 (\textit{Adam} 3e-6, 4 \textit{epoch}, \textit{batch size} 32). Untuk menangani \textit{class imbalance} pada 4.621 data penuh, diterapkan \textit{inverse class weight} \textit{w\_c} = \textit{N} / (\textit{K} $\times$ \textit{n\_c}) (\textit{Sadness} 0,881; \textit{Anger} 1,690; \textit{Love} 1,449; \textit{Fear} 1,199; \textit{Happy} 0,572) pada \textit{Weighted Cross-Entropy} dan \textit{Weighted Focal Loss} ($\gamma$ = 2,0, dinormalisasi terhadap jumlah bobot \textit{batch}) \cite{ref8}. Pada \textit{preprocessing} v2, tanda seru tunggal (!), tanda seru berulang (!!), dan tanda tanya (?) dipertahankan sebagai token; ulasan dengan minimal dua kata berhuruf kapital penuh (panjang $\ge$ 3 huruf) diberi token penanda ``kapital'' di akhir teks karena IndoBERT bersifat \textit{uncased}; dan emoji dikonversi menjadi teks bahasa Indonesia melalui \textit{emoji.demojize}.
+
+Pada Eksperimen 2 (Rifka), titik awal mengambil pemenang E1 (E1c) dan hanya mengubah \textit{training recipe} melalui empat konfigurasi (E1c kontrol, E2a, E2\_6, E2\_8). Optimizer diubah dari \textit{Adam} (3e-6) menjadi \textit{AdamW} (\textit{lr} = 2e-5, \textit{weight decay} = 0,01; dikecualikan pada \textit{bias} dan \textit{LayerNorm.weight}) \cite{ref9} dengan \textit{linear warmup} 10\% diikuti \textit{cosine decay} per \textit{step}, \textit{gradient clipping} 1,0, durasi 6 dan 8 \textit{epoch}, serta \textit{label smoothing} 0,1 \cite{ref10} di dalam \textit{Weighted Focal Loss}. Rumus \textit{Focal Loss} telah diuji numerik agar saat \textit{label smoothing} = 0,0 hasilnya identik dengan E1 hingga toleransi 10$^{-6}$.
+
+Pada Eksperimen 3 (Martino dan evaluasi \textit{rollback}), \textit{backbone} tetap menggunakan \textit{indobenchmark/indobert-base-p1} (124,5 juta parameter) agar efek perubahan \textit{pooling} tidak tercampur dengan perubahan ukuran model. \textit{Classification head} bawaan (\textit{CLS pooler}) diganti dengan \textit{MeanPooledClassifier} yang merata-ratakan \textit{last\_hidden\_state} seluruh token non-\textit{padding} berdasarkan \textit{attention\_mask}, diikuti \textit{dropout} bawaan (0,1) dan satu \textit{linear layer} (768 $\rightarrow$ 5) \cite{ref11}. Evaluasi dilakukan melalui dua jalur: berpasangan di atas resep E2 (E2\_6 vs E3\_6 dan E2\_8 vs E3\_8) serta \textit{rollback} langsung ke pemenang E1 (E1c vs E3\_E1c) untuk memastikan efek \textit{Mean Pooling} tidak terpengaruh oleh \textit{overfitting} pada resep E2.
+
+\subsection{Metrik Evaluasi}
+
+Mengikuti Section III.F paper rujukan \cite{ref1}, metrik evaluasi utama adalah \textit{Macro F1-Score}, yaitu rata-rata \textit{F1-Score} yang dihitung secara setara untuk seluruh \textit{K} = 5 kelas emosi berdasarkan persamaan (1):
+
+\begin{equation}
+\text{F1-Score} = \frac{2 \times (\text{Precision} \times \text{Recall})}{\text{Precision} + \text{Recall}}
+\label{eq:f1}
+\end{equation}
+
+\textit{Macro F1-Score} memberi bobot yang sama bagi kelas mayoritas maupun minoritas seperti \textit{Anger} dan \textit{Fear}. Untuk E1--E3, metrik dilaporkan sebagai rata-rata $\pm$ \textit{standard deviation} dari tiga \textit{seed}, dilengkapi selisih berpasangan (\textit{paired delta}) per \textit{seed}.
+
+\section{Hasil dan Pembahasan}
+
+Seluruh eksperimen (B0, E1, E2, E3 jalur E2, dan E3 \textit{rollback} ke E1c) dijalankan pada Google Colab dengan GPU NVIDIA Tesla T4. Seluruh notebook pengembangan lolos verifikasi \textit{split signature} yang sama (123828f4dace75fb95f34154b65ada7e), dan setiap kontrol yang dijalankan ulang (E1c pada E2 dan E3 \textit{rollback}, serta E2\_6 dan E2\_8 pada E3) menghasilkan angka \textit{Validation} dan \textit{Test Macro F1} yang persis sama hingga empat desimal dengan tahap sebelumnya.
+
+\subsection{Hasil Baseline TF-IDF}
+
+Hasil \textit{grid search} 15 kombinasi (5 \textit{ngram\_range} $\times$ 3 \textit{max\_features}) untuk tiga \textit{classifier} TF-IDF disajikan pada Table III. Ketiganya mencapai \textit{Validation Macro F1} terbaik pada \textit{ngram\_range} = (1,5) dan \textit{max\_features} = 50.000, dengan \textit{LinearSVC} sebagai model tertinggi (\textit{Validation Macro F1} = 64,10\%; \textit{Test Macro F1} = 60,58\%). Skor \textit{test} di kisaran 60\%--61\% ini dekat dengan hasil TF-IDF pada Table III paper \cite{ref1} sebesar 62\%.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil Baseline TF-IDF pada PRDECT-ID (Reproduksi Table III Paper)}
+\label{tab:tfidf}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Classifier} & \textbf{Best Cfg} & \textbf{Val F1} & \textbf{Test F1} & \textbf{Test Acc} \\
+\midrule
+\textbf{LinearSVC*} & 1:5, 50k & \textbf{0,6410} & \textbf{0,6058} & 0,6057 \\
+LogisticReg. & 1:5, 50k & 0,6287 & 0,6008 & 0,5971 \\
+MultinomialNB & 1:5, 50k & 0,6284 & 0,6020 & 0,6000 \\
+Paper \cite{ref1} (Ref.) & 1:5, 100k & 0,6200 & --- & --- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*Model TF-IDF terbaik dipilih berdasarkan Validation Macro F1 tertinggi.}}
+\end{table}
+
+\subsection{Hasil Baseline IndoBERT (B0) dan Analisis Perbedaan terhadap Paper}
+
+Progres \textit{training} dan \textit{validation} B0 (\textit{lr} = 3e-6, \textit{batch size} = 32, 4 \textit{epoch}, waktu 159,7 detik) dibandingkan dengan Table V paper \cite{ref1} pada Table IV dan Fig. 2. \textit{Train Macro F1} naik dari 0,4202 (\textit{epoch} 1) menjadi 0,5709 (\textit{epoch} 2), 0,6523 (\textit{epoch} 3), dan 0,6794 (\textit{epoch} 4), mengikuti pola Table V paper \cite{ref1} (0,38 $\rightarrow$ 0,56 $\rightarrow$ 0,64 $\rightarrow$ 0,67). \textit{Best checkpoint} pada \textit{epoch} 4 memperoleh \textit{Validation Macro F1} 65,90\% dan \textit{Test Macro F1} 65,17\%, lebih tinggi +1,80\% (Val) dan +4,59\% (Test) dari \textit{LinearSVC}.
+
+\begin{table}[htbp]
+\centering
+\caption{Progres Fine-Tuning Baseline IndoBERT per Epoch (Reproduksi Table V Paper)}
+\label{tab:b0_ep}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c c c c c c}
+\toprule
+\textbf{Ep.} & \textbf{Paper Tr F1} & \textbf{Tr Loss} & \textbf{Tr F1} & \textbf{Val Loss} & \textbf{Val F1} \\
+\midrule
+1 & 0,38 & 1,3567 & 0,4202 & 1,0653 & 0,5727 \\
+2 & 0,56 & 0,9748 & 0,5709 & 0,8978 & 0,6287 \\
+3 & 0,64 & 0,8376 & 0,6523 & 0,8189 & 0,6528 \\
+\textbf{4*} & \textbf{0,67} & \textbf{0,7513} & \textbf{0,6794} & \textbf{0,7737} & \textbf{0,6590} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*Best checkpoint B0 (Epoch 4): Val Macro F1 = 65,90\%, Test Macro F1 = 65,17\%.}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/fig2_baseline_training.png}
+\caption{Kurva Training dan Validation Accuracy serta Macro F1-Score Baseline IndoBERT-base-p1 (lr=3e-6, bs=32, 4 epoch) yang mereplikasi Fig. 3 paper rujukan.}
+\label{fig:b0_train}
+\end{figure}
+
+Metrik per kelas B0 pada \textit{test set} (\textit{N} = 350) dibandingkan dengan Table VI paper \cite{ref1} pada Table V, dengan \textit{confusion matrix} pada Fig. 3. Urutan performa antar-kelas mengikuti pola paper: emosi positif \textit{Love} (F1 = 0,82; \textit{Recall} = 0,87) dan \textit{Happy} (F1 = 0,76; \textit{Precision} = 0,81) paling tinggi, sedangkan kelas negatif jauh lebih sulit dipisahkan, terutama \textit{Fear} (F1 = 0,48; \textit{Recall} = 0,44). Dari 70 sampel uji \textit{Fear} pada Fig. 3, hanya 31 yang terprediksi benar; 24 masuk ke \textit{Anger} dan 15 ke \textit{Sadness}. Sementara itu, 17 dari 70 sampel \textit{Happy} tertukar ke \textit{Love}, tetapi tidak ada sampel \textit{Love} yang salah masuk ke kelas negatif.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Metrik per Kelas Emosi Baseline pada Test Set (Reproduksi Table VI Paper)}
+\label{tab:b0_cls}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l c c c c c c}
+\toprule
+\multirow{2}{*}{\textbf{Kelas}} & \multicolumn{3}{c}{\textbf{Paper~\cite{ref1}}} & \multicolumn{3}{c}{\textbf{Baseline (Bayu)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{P} & \textbf{R} & \textbf{F1} \\
+\midrule
+Love & 0,84 & 0,83 & 0,83 & 0,78 & 0,87 & \textbf{0,82} \\
+Happy & 0,81 & 0,81 & 0,81 & 0,81 & 0,71 & \textbf{0,76} \\
+Sadness & 0,58 & 0,78 & 0,66 & 0,61 & 0,59 & 0,60 \\
+Anger & 0,65 & 0,61 & 0,63 & 0,55 & 0,66 & 0,60 \\
+Fear & 0,63 & 0,58 & 0,60 & 0,52 & 0,44 & 0,48 \\
+\midrule
+\rowcolor{rowhl} \textbf{Macro Avg} & \textbf{0,70} & \textbf{0,72} & \textbf{0,71} & \textbf{0,65} & \textbf{0,65} & \textbf{0,65*} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*Test Macro F1 eksak Baseline B0 = 65,17\% (Validation Macro F1 = 65,90\%).}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\columnwidth]{figures/fig3_baseline_cm.png}
+\caption{Confusion Matrix Baseline IndoBERT-base-p1 pada Test Set (N = 350, Test Macro F1 = 65,17\%), mereplikasi Fig. 5 paper rujukan.}
+\label{fig:b0_cm}
+\end{figure}
+
+Selisih capaian B0 (65,90\% Val / 65,17\% Test) terhadap klaim 71,00\% pada Table IV/VI paper \cite{ref1} dipengaruhi beberapa faktor teknis. Pertama, ukuran dataset berbeda: paper menggunakan 5.201 ulasan (\textit{Anger} = 687; \textit{test set} Fig. 5 = 343), sedangkan rilis publik memuat 5.400 ulasan (\textit{Anger} = 699; \textit{test set} = 350). Kedua, kode sumber, kamus slang persis, \textit{random seed}, dan \textit{max\_length} tidak dicantumkan pada paper \cite{ref1}; pada \textit{test set} berukuran 350 (\textit{standard error} $\pm$2,4\%), variasi satu \textit{seed} saja dapat mengubah \textit{Macro F1} sebesar 2--4 poin persentase. Ketiga, penghitungan ulang langsung terhadap angka \textit{confusion matrix} Fig. 5 paper \cite{ref1} (\textit{N} = 343) menghasilkan \textit{Macro F1} 67,97\% (\textit{Precision} 0,68; \textit{Recall} 0,68; F1 \textit{Fear} 0,54), bukan 71,00\% seperti pada Table VI; jika dibandingkan dengan Fig. 5 tersebut, selisih \textit{test} B0 hanya $-$2,80\%. Keempat, \textit{random undersampling} membuang 1.905 ulasan (35,3\% dataset) dan \textit{preprocessing} v1 ikut menghapus tanda !, ?, kapital, serta emoji yang menjadi penanda kuat kelas \textit{Anger} dan \textit{Fear}.
+
+\subsection{Hasil Eksperimen 1: Full Data, Loss Weighting, dan Preprocessing v2}
+
+Hasil \textit{ablation study} Eksperimen 1 pada \textit{split} bebas \textit{data leakage} (rata-rata tiga \textit{seed}) disajikan pada Table VI. Setelah 56 baris bocor dibuang dari \textit{undersampled training set}, kontrol E0 pada \textit{seed} 42 mencatat \textit{Test Macro F1} 0,6505 (dekat dengan B0 mentah 0,6517), dengan rata-rata tiga \textit{seed} sebesar 0,6339 $\pm$ 0,0145.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil Ablation Study Eksperimen 1 (Rata-Rata 3 Seed, Clean Split)}
+\label{tab:e1}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l >{\raggedright\arraybackslash}p{3.05cm} c c c}
+\toprule
+\textbf{Kode} & \textbf{Konfigurasi (Train / Prep / Loss)} & \textbf{Val F1} & \textbf{Test F1 ($\pm$std)} & \textbf{$\Delta$ vs E0} \\
+\midrule
+E0 & Undersample (2.740), v1, CE & 0,6655 & 0,6339 $\pm$ 0,015 & 0,0000 \\
+E1ce & Full (4.621), v1, CE & 0,6577 & 0,6399 $\pm$ 0,025 & +0,0059 \\
+E1a & Full (4.621), v1, Weighted CE & 0,6768 & 0,6608 $\pm$ 0,011 & +0,0269 \\
+E1b & Full (4.621), v2, Weighted CE & 0,6767 & \textbf{0,6912} $\pm$ 0,018 & +0,0572 \\
+\rowcolor{rowhl} \textbf{E1c*} & \textbf{Full (4.621), v2, W-Focal ($\gamma$=2)} & \textbf{0,6907} & \textbf{0,6843 $\pm$ 0,013} & \textbf{+0,0503} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*E1c terpilih sebagai konfigurasi E1 berdasarkan Validation Macro F1 rata-rata tertinggi (0,6907; naik pada 3/3 seed vs E0).}}
+\end{table}
+
+Memakai \textit{full training set} tanpa bobot kelas (E0 $\rightarrow$ E1ce) hanya menaikkan \textit{Test F1} sebesar +0,0059 (2/3 \textit{seed}) dan menurunkan \textit{Val F1} ($-$0,0078) karena prediksi tertarik ke kelas mayoritas \textit{Happy} (F1 \textit{Happy} naik ke 0,806, sedangkan \textit{Anger} turun ke 0,555 dan \textit{Fear} ke 0,492). Penambahan \textit{Class-Weighted CE} (E1ce $\rightarrow$ E1a) mengatasi bias tersebut dengan menaikkan \textit{Val F1} +0,0191 dan \textit{Test F1} +0,0210 (2/3 \textit{seed}), membawa \textit{Love} ke 0,825 dan \textit{Anger} ke 0,600.
+
+Peningkatan terbesar berasal dari \textit{preprocessing} v2 (E1a $\rightarrow$ E1b) yang menambah \textit{Test Macro F1} sebesar +0,0303 dan konsisten naik pada 3/3 \textit{seed}. F1 kelas \textit{Anger} meningkat dari 0,600 ke 0,668 dan \textit{Fear} dari 0,500 ke 0,571 karena fitur tanda seru (!/!!), tanda tanya (?), token ``kapital'', dan kata hasil konversi emoji membantu membedakan emosi negatif. Penggantian \textit{Weighted CE} ke \textit{Weighted Focal Loss} (E1b $\rightarrow$ E1c) menaikkan \textit{Validation Macro F1} +0,0139 menjadi 0,6907 sekaligus memperkecil \textit{standard deviation} uji ($\pm$0,0134 vs $\pm$0,0182), meskipun rata-rata \textit{Test F1} turun tipis $-$0,0069. Sesuai aturan pemilihan berbasis \textit{validation set}, E1c dipilih sebagai konfigurasi E1 dan dijadikan kontrol pada E2.
+
+\subsection{Hasil Eksperimen 2: AdamW, Cosine Scheduler, dan Label Smoothing}
+
+Pada Eksperimen 2, kontrol E1c terreproduksi persis sama dengan E1 (\textit{Val F1} = 0,6907; \textit{Test F1} = 0,6843 $\pm$ 0,0134). Ringkasan hasil seluruh varian E2 terhadap E1c ditampilkan pada Table VII.
+
+\begin{table}[htbp]
+\centering
+\caption{Hasil Ablation Study Eksperimen 2 (Rata-Rata 3 Seed)}
+\label{tab:e2}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l >{\raggedright\arraybackslash}p{2.90cm} c c c}
+\toprule
+\textbf{Kode} & \textbf{Optimizer / Ep / LS} & \textbf{Best Ep} & \textbf{Val F1} & \textbf{Test F1 ($\pm$std)} \\
+\midrule
+\rowcolor{rowhl} \textbf{E1c} & \textbf{Adam 3e-6, 4 ep, LS 0 (Kontrol)} & \textbf{3,67} & \textbf{0,6907} & \textbf{0,6843 $\pm$ 0,013} \\
+E2a & AdamW 2e-5, cos, 8 ep, LS 0 & 3,33 & 0,6799 & 0,6745 $\pm$ 0,011 \\
+E2\_6 & AdamW 2e-5, cos, 6 ep, LS 0,1 & 2,33 & 0,6832 & 0,6743 $\pm$ 0,014 \\
+E2\_8* & AdamW 2e-5, cos, 8 ep, LS 0,1 & 3,00 & 0,6888 & 0,6676 $\pm$ 0,009 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*E2\_8 memiliki Val F1 tertinggi di antara kandidat internal E2 (0,6888), tetapi tetap di bawah kontrol E1c.}}
+\end{table}
+
+Tidak ada satu pun konfigurasi E2 yang melampaui kontrol E1c. Penggantian ke \textit{AdamW} (\textit{lr} = 2e-5) dengan \textit{warmup}/\textit{cosine} selama 8 \textit{epoch} tanpa \textit{label smoothing} (E1c $\rightarrow$ E2a) menurunkan \textit{Val F1} sebesar $-$0,0107 dan \textit{Test F1} sebesar $-$0,0098 (hanya naik pada 1/3 \textit{seed}). Log per \textit{epoch} menunjukkan gejala \textit{early overfitting}: \textit{best checkpoint} tercapai rata-rata di \textit{epoch} 2,33 (E2\_6) hingga 3,00 (E2\_8), sedangkan pada \textit{epoch} 5--8 \textit{validation loss} naik hingga 0,90--0,96 saat \textit{training loss} turun mendekati 0,23.
+
+Penambahan \textit{label smoothing} 0,1 pada 8 \textit{epoch} (E2a $\rightarrow$ E2\_8) menaikkan \textit{Val F1} sebesar +0,0088 menjadi 0,6888, tetapi menurunkan \textit{Test Macro F1} pada 0/3 \textit{seed} ($-$0,0069). Pada rincian kelas uji, E2\_8 menaikkan \textit{Happy} (0,778 $\rightarrow$ 0,796), namun menurunkan \textit{Anger} cukup besar (0,651 $\rightarrow$ 0,576). Secara keseluruhan, E2\_8 dipilih sebagai kandidat terbaik internal E2 berdasarkan \textit{Val F1} (0,6888), tetapi \textit{Test F1}-nya (0,6676 $\pm$ 0,0093) masih $-$0,0167 di bawah E1c.
+
+\subsection{Hasil Eksperimen 3: Mean Pooling pada Jalur E2 dan Rollback ke E1c}
+
+Pada Eksperimen 3, \textit{Mean Pooling} awalnya dibandingkan berpasangan dengan kontrol \textit{CLS pooler} di atas resep E2 (E2\_6 vs E3\_6 dan E2\_8 vs E3\_8), dengan reproduksi kontrol E2\_6 (0,6832 / 0,6743) dan E2\_8 (0,6888 / 0,6676) yang identik dengan E2. Karena resep E2 sendiri mengalami \textit{overfitting} dan kalah dari E1c, kami juga menjalankan eksperimen \textit{rollback} langsung di atas E1c (E1c vs E3\_E1c) agar efek \textit{Mean Pooling} teruji tanpa \textit{confounding effect} dari E2. Hasil ablasi berpasangan ketiga skenario disajikan pada Table VIII.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired Ablation Mean Pooling vs CLS Pooler (Eksperimen 3, 3 Seed)}
+\label{tab:e3}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l >{\raggedright\arraybackslash}p{2.25cm} c c c}
+\toprule
+\textbf{Pasangan} & \textbf{Resep Dasar} & \textbf{$\Delta$Val F1} & \textbf{$\Delta$Test F1 ($\pm$std)} & \textbf{Naik di} \\
+\midrule
+E2\_6 $\rightarrow$ E3\_6 & E2: AdamW 2e-5, 6 ep, LS 0,1 & $-$0,0211 & $-$0,0095 $\pm$ 0,038 & 1/3 seed \\
+E2\_8 $\rightarrow$ E3\_8 & E2: AdamW 2e-5, 8 ep, LS 0,1 & $-$0,0294 & +0,0073 $\pm$ 0,013 & 2/3 seed \\
+\rowcolor{rowhl} \textbf{E1c $\rightarrow$ E3\_E1c} & \textbf{Rollback: Adam 3e-6, 4 ep, LS 0} & \textbf{$-$0,0348} & \textbf{$-$0,0289 $\pm$ 0,018} & \textbf{0/3 seed} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{Setiap pasangan memakai backbone, split, preprocessing v2, dan loss function yang sama; perbedaannya hanya CLS pooler vs Mean Pooling.}}
+\end{table}
+
+Pada ketiga skenario di Table VIII, \textit{Mean Pooling} selalu menurunkan \textit{Validation Macro F1}: $-$0,0211 pada 6 \textit{epoch} E2 (E3\_6: Val 0,6621, Test 0,6648 $\pm$ 0,0254), $-$0,0294 pada 8 \textit{epoch} E2 (E3\_8: Val 0,6594, Test 0,6749 $\pm$ 0,0038), dan $-$0,0348 saat \textit{rollback} ke E1c (E3\_E1c: Val 0,6558 $\pm$ 0,0147, Test 0,6554 $\pm$ 0,0090, turun pada 0/3 \textit{seed}). Pola yang sama di kedua resep training menunjukkan bahwa penurunan kinerja tersebut berasal dari mekanisme \textit{Mean Pooling} itu sendiri, bukan sekadar interaksi dengan \textit{overfitting} E2.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/fig4_cm_e1c_vs_e3.png}
+\caption{Perbandingan Confusion Matrix E1c (CLS pooler, F1 = 0,669) dan E3\_E1c (Mean Pooling, F1 = 0,654) pada Test Set (seed = 42, N = 350).}
+\label{fig:cm_e1c_e3}
+\end{figure}
+
+Perbandingan \textit{confusion matrix} pada Fig. 4 (\textit{seed} = 42) dan skor rata-rata tiga \textit{seed} memperlihatkan sumber penurunan \textit{Mean Pooling}. Dibandingkan E1c, E3\_E1c turun paling besar pada kelas \textit{Anger} (F1 0,651 $\rightarrow$ 0,577 karena \textit{Recall} turun dari 0,600 ke 0,462 walau \textit{Precision} naik dari 0,717 ke 0,779) dan \textit{Love} (0,826 $\rightarrow$ 0,796). Pada Fig. 4, prediksi benar kelas \textit{Anger} turun dari 46 menjadi 30 sampel, dengan 23 ulasan \textit{Anger} dan 32 ulasan \textit{Fear} salah masuk ke kelas \textit{Sadness}. Hal ini terjadi karena rata-rata token seragam (\textit{uniform mean pooling}) meredam sinyal emosi yang terpusat pada sedikit token (seperti kata kasar, tanda !!, atau token ``kapital'') oleh token deskriptif netral di sepanjang kalimat, sekaligus tidak memanfaatkan \textit{pretrained pooler} [CLS] milik IndoBERT saat \textit{fine-tuning} dengan \textit{lr} rendah (3e-6, 4 \textit{epoch}).
+
+\subsection{Sintesis Keseluruhan dan Perbandingan terhadap Paper}
+
+Table IX dan Fig. 5 merangkum seluruh 13 konfigurasi dari tahap B0 hingga E3. Untuk menyamakan format pelaporan dengan Table V (progres per \textit{epoch}) dan Table VI (\textit{Precision}, \textit{Recall}, \textit{F1} per kelas) pada paper rujukan \cite{ref1}, Table X beserta Fig. 6 menyajikan dinamika \textit{F1-Score} per \textit{epoch}, sedangkan Table XI membandingkan performa per kelas model terbaik E1c terhadap paper \cite{ref1}.
+
+\begin{table}[htbp]
+\centering
+\caption{Sintesis Perbandingan Keseluruhan Seluruh Tahap Eksperimen (B0--E3)}
+\label{tab:synth}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l l c c c}
+\toprule
+\textbf{Tahap} & \textbf{Kode} & \textbf{Seed} & \textbf{Val F1} & \textbf{Test F1 ($\pm$std)} \\
+\midrule
+B0 & TF-IDF (LinearSVC) & 1 & 0,6410 & 0,6058 \\
+B0 & IndoBERT B0 & 1 & 0,6590 & 0,6517 \\
+E1 & E0 (Kontrol) & 3 & 0,6655 & 0,6339 $\pm$ 0,0145 \\
+E1 & E1ce & 3 & 0,6577 & 0,6399 $\pm$ 0,0247 \\
+E1 & E1a & 3 & 0,6768 & 0,6608 $\pm$ 0,0111 \\
+E1 & E1b & 3 & 0,6767 & \textbf{0,6912} $\pm$ 0,0182 \\
+\rowcolor{rowhl} \textbf{E1 (Terbaik)} & \textbf{E1c (Terpilih)*} & \textbf{3} & \textbf{0,6907} & \textbf{0,6843 $\pm$ 0,0134} \\
+E2 & E2a & 3 & 0,6799 & 0,6745 $\pm$ 0,0114 \\
+E2 & E2\_6 & 3 & 0,6832 & 0,6743 $\pm$ 0,0138 \\
+E2 & E2\_8 & 3 & 0,6888 & 0,6676 $\pm$ 0,0093 \\
+E3 (via E2) & E3\_6 & 3 & 0,6621 & 0,6648 $\pm$ 0,0254 \\
+E3 (via E2) & E3\_8 & 3 & 0,6594 & 0,6749 $\pm$ 0,0038 \\
+E3 (Rollback) & E3\_E1c & 3 & 0,6558 & 0,6554 $\pm$ 0,0090 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*Model akhir terpilih berdasarkan Validation Macro F1 tertinggi (0,6907). Acuan Paper \cite{ref1}: Val/Table VI = 0,7100; Test CM Fig. 5 = 0,6797.}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/fig5_synthesis_bar.png}
+\caption{Perbandingan Test Macro F1-Score ($\pm$ std 3 seed) lintas seluruh tahap eksperimen (B0--E3) terhadap Baseline B0 dan Fig. 5 paper \cite{ref1}.}
+\label{fig:synthesis}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Progres F1-Score per Epoch (Format Table V Paper)}
+\label{tab:ep_cmp}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l c c c c c c c c}
+\toprule
+\textbf{Model (Metrik)} & \textbf{E1} & \textbf{E2} & \textbf{E3} & \textbf{E4} & \textbf{E5} & \textbf{E6} & \textbf{E7} & \textbf{E8} \\
+\midrule
+Paper \cite{ref1} (Tr) & 0,38 & 0,56 & 0,64 & 0,67 & --- & --- & --- & --- \\
+B0 (Tr, 1s) & 0,42 & 0,57 & 0,65 & 0,68 & --- & --- & --- & --- \\
+B0 (Val, 1s) & 0,57 & 0,63 & 0,65 & 0,66 & --- & --- & --- & --- \\
+\rowcolor{rowhl} \textbf{E1c (Val, 3s)} & \textbf{0,61} & \textbf{0,65} & \textbf{0,68} & \textbf{0,68} & \textbf{---} & \textbf{---} & \textbf{---} & \textbf{---} \\
+E2\_8 (Val, 3s) & 0,63 & 0,67 & 0,66 & 0,68 & 0,67 & 0,65 & 0,64 & 0,65 \\
+E3\_6 (Val, 3s) & 0,61 & 0,65 & 0,66 & 0,64 & 0,64 & 0,63 & --- & --- \\
+E3\_E1c (Val, 3s) & 0,59 & 0,62 & 0,65 & 0,66 & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{Nilai 3s adalah rata-rata Validation Macro F1 per epoch lintas 3 seed (E1c eksak: 0,6057; 0,6510; 0,6782; 0,6845; rata-rata best checkpoint = 0,6907 karena seed 42 memuncak di epoch 3).}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\columnwidth]{figures/fig6_val_f1_epochs.png}
+\caption{Kurva Validation Macro F1-Score per epoch (rata-rata 3 seed) untuk B0, E1c, E2\_8, E3\_6, dan E3\_E1c.}
+\label{fig:val_epochs}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Metrik Precision, Recall, dan F1 per Kelas pada Test Set: Paper \cite{ref1} vs Model Terbaik E1c (Format Table VI)}
+\label{tab:e1c_cls}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l c c c c c c}
+\toprule
+\multirow{2}{*}{\textbf{Kelas}} & \multicolumn{3}{c}{\textbf{Paper~\cite{ref1}}} & \multicolumn{3}{c}{\textbf{Model Terbaik E1c (3 Seed)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{P} & \textbf{R} & \textbf{F1} \\
+\midrule
+Sadness & 0,58 & 0,78 & \textbf{0,66} & 0,616 & 0,586 & \textbf{0,599} \\
+Anger & 0,65 & 0,61 & \textbf{0,63} & 0,717 & 0,600 & \textbf{0,651} \\
+Love & 0,84 & 0,83 & \textbf{0,83} & 0,783 & 0,876 & \textbf{0,826} \\
+Fear & 0,63 & 0,58 & \textbf{0,60} & 0,517 & 0,633 & \textbf{0,567} \\
+Happy & 0,81 & 0,81 & \textbf{0,81} & 0,843 & 0,724 & \textbf{0,778} \\
+\midrule
+\rowcolor{rowhl} \textbf{Macro Avg} & \textbf{0,70} & \textbf{0,72} & \textbf{0,71} & \textbf{0,695} & \textbf{0,684} & \textbf{0,684*} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{0.98\columnwidth}{\scriptsize\textit{*Test Macro F1 eksak E1c = 0,6843 $\pm$ 0,0134 (Validation Macro F1 = 0,6907 $\pm$ 0,0112) pada N = 350 sampel uji bebas data leakage.}}
+\end{table}
+
+Dari keseluruhan hasil pada Table IX--XI dan Fig. 5--6, E1c ditetapkan sebagai model terbaik karena mencapai \textit{Validation Macro F1} tertinggi (69,07\%) dengan \textit{Test Macro F1} 68,43\% $\pm$ 1,34\%. Skor uji tersebut naik +5,03\% di atas kontrol bebas \textit{leakage} E0, naik +3,26\% di atas B0, dan lebih tinggi dari \textit{Macro F1} \textit{confusion matrix} Fig. 5 paper \cite{ref1} (67,97\%). Pada Table XI, E1c juga melampaui F1 paper untuk kelas \textit{Anger} (0,651 vs 0,63; \textit{Precision} 0,717) serta menaikkan \textit{Recall} \textit{Fear} menjadi 0,633 (dibanding 0,44 pada B0 dan 0,58 pada paper).
+
+Meski E1b (\textit{Weighted CE} + \textit{preprocessing} v2) mencatat rata-rata \textit{Test Macro F1} tertinggi (0,6912 $\pm$ 0,0182), pemilihan model tetap mengikuti \textit{validation set} untuk mencegah \textit{test-set peeking}, karena \textit{Val F1} E1b (0,6767) di bawah E1c (0,6907) dan selisih \textit{test} antara keduanya (0,0069) masih berada di dalam rentang \textit{standard deviation} antar-\textit{seed}. Secara praktis, keunggulan E1b dan E1c atas seluruh konfigurasi E2 dan E3 menunjukkan bahwa pada dataset ulasan berukuran \textasciitilde{}4.600 sampel, kualitas data, \textit{preprocessing} yang mempertahankan sinyal emosi, dan \textit{class weighting} jauh lebih menentukan dibanding \textit{learning rate} yang lebih agresif atau \textit{Mean Pooling}.
+
+\section{Kesimpulan dan Saran}
+
+Penelitian ini telah mereproduksi \textit{baseline} IndoBERT-base-p1 pada dataset PRDECT-ID (B0: \textit{Val F1} 65,90\%, \textit{Test F1} 65,17\%, unggul +4,59\% dari TF-IDF \textit{LinearSVC} 60,58\%) dan mengevaluasi tiga tahap \textit{ablation study} berantai (E1--E3) beserta \textit{rollback} ke E1c pada \textit{split} bebas \textit{data leakage} dengan tiga \textit{random seed}. Konfigurasi terbaik adalah E1c (\textit{CLS pooler}, 4.621 data latih bersih, \textit{preprocessing} v2, \textit{Class-Weighted Focal Loss} $\gamma$ = 2, \textit{Adam} 3e-6, 4 \textit{epoch}) yang meraih \textit{Validation Macro F1} 69,07\% dan \textit{Test Macro F1} 68,43\% $\pm$ 1,34\% (+5,03\% di atas kontrol E0 pada 3/3 \textit{seed}, melampaui Fig. 5 paper sebesar 67,97\% serta skor \textit{Anger} paper 0,651 vs 0,63). Sebaliknya, \textit{AdamW} 2e-5 dengan 6--8 \textit{epoch} dan \textit{label smoothing} 0,1 pada E2 (E2\_8: Val 68,88\%, Test 66,76\%) memicu \textit{early overfitting}, sementara \textit{Mean Pooling} pada E3 konsisten menurunkan \textit{Val F1} baik di atas E2 (E3\_6: 66,21\%; E3\_8: 65,94\%) maupun saat \textit{rollback} ke E1c (E3\_E1c: Val 65,58\%, Test 65,54\%, turun pada 3/3 \textit{seed}) akibat teredamnya sinyal lokal kelas \textit{Anger}.
+
+Pengembangan lanjutan dapat difokuskan pada pemisahan tiga emosi negatif (\textit{Fear}, \textit{Sadness}, dan \textit{Anger}) dengan menguji \textit{pretrained backbone} berkapasitas lebih besar seperti IndoBERT-large-p1 atau IndoRoBERTa di atas resep E1c/E1b, mengganti \textit{uniform mean pooling} dengan \textit{attention pooling} atau kombinasi beberapa \textit{hidden layer} terakhir agar sinyal kata kunci emosional tetap terjaga, serta menerapkan \textit{stratified k-fold cross-validation} dan \textit{text data augmentation} untuk kelas minoritas guna menurunkan varians evaluasi.
+
+% ===== Ucapan Terima Kasih =====
+\section*{Ucapan Terima Kasih}
+Penulis berterima kasih kepada dosen pengampu mata kuliah \textit{Deep Learning} atas bimbingan selama pelaksanaan proyek ini, serta kepada pengembang dataset PRDECT-ID, IndoNLU (IndoBERT), dan Kamus Alay Indonesia atas ketersediaan sumber daya terbuka untuk penelitian \textit{Natural Language Processing} (NLP) berbahasa Indonesia.
+
+% ===== Daftar Pustaka =====
+\begin{thebibliography}{12}
+\footnotesize
+\bibitem{ref1} Richard, J. R. Andres, J. P. Soetandar, R. Sutoyo, and H. Riza, ``Emotion recognition model using product review from Indonesia marketplace,'' in Proc. 2nd Int. Conf. Comput. Syst., Inf. Technol., Electr. Eng. (COSITE), Banda Aceh, Indonesia, Aug. 2023, pp. 67--71, doi: 10.1109/COSITE60233.2023.10249811.
+\bibitem{ref2} R. Sutoyo, S. Achmad, A. Chowanda, E. W. Andangsari, and S. M. Isa, ``PRDECT-ID: Indonesian product reviews dataset for emotions classification tasks,'' Data in Brief, vol. 44, Art. no. 108554, Oct. 2022.
+\bibitem{ref3} P. R. Shaver, U. Murdaya, and R. C. Fraley, ``Structure of the Indonesian emotion lexicon,'' Asian J. Social Psychol., vol. 4, no. 3, pp. 201--224, Dec. 2001.
+\bibitem{ref4} M. S. Saputri, R. Mahendra, and M. Adriani, ``Emotion classification on Indonesian Twitter dataset,'' in Proc. Int. Conf. Asian Lang. Process. (IALP), Bandung, Indonesia, Nov. 2018, pp. 90--95.
+\bibitem{ref5} L. Luo and Y. Wang, ``EmotionX-HSU: Adopting pre-trained BERT for emotion classification,'' arXiv preprint arXiv:1907.09669, Jul. 2019.
+\bibitem{ref6} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in Proc. NAACL-HLT, Minneapolis, MN, USA, Jun. 2019, pp. 4171--4186.
+\bibitem{ref7} B. Wilie et al., ``IndoNLU: Benchmark and resources for evaluating Indonesian natural language understanding,'' in Proc. 1st Conf. Asia-Pacific Chapter Assoc. Comput. Linguistics (AACL-IJCNLP), Dec. 2020, pp. 843--857.
+\bibitem{ref8} T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, ``Focal loss for dense object detection,'' in Proc. IEEE Int. Conf. Comput. Vis. (ICCV), Venice, Italy, Oct. 2017, pp. 2980--2988.
+\bibitem{ref9} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in Proc. Int. Conf. Learn. Represent. (ICLR), New Orleans, LA, USA, May 2019.
+\bibitem{ref10} R. Müller, S. Kornblith, and G. E. Hinton, ``When does label smoothing help?'' in Adv. Neural Inf. Process. Syst. (NeurIPS), vol. 32, Dec. 2019, pp. 4694--4703.
+\bibitem{ref11} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in Proc. Conf. Empir. Methods Natural Lang. Process. (EMNLP-IJCNLP), Hong Kong, Nov. 2019, pp. 3982--3992.
+\bibitem{ref12} N. A. Salsabila, Y. A. Winatmoko, A. A. Septiandri, and A. Jamal, ``Colloquial Indonesian lexicon,'' in Proc. Int. Conf. Asian Lang. Process. (IALP), Bandung, Indonesia, Nov. 2018, pp. 226--229.
+\end{thebibliography}
+
+% ===== Video Presentasi dan Repositori =====
+\newpage
+\section*{Video Presentasi dan Repositori}
+Dokumentasi presentasi serta seluruh kode \textit{notebook} eksperimen (B0, E1, E2, E3, dan \textit{rollback} E3\_E1c), dataset PRDECT-ID, dan berkas hasil pada rilis versi \texttt{v1.0} dapat diakses melalui tautan berikut:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{0pt}
+  \setlength{\leftmargin}{1.2em}
+  \item \textbf{Video Presentasi (YouTube):}\\
+  {\small\url{https://youtu.be/me3q0_qC2bA}}
+  \item \textbf{Repositori GitHub (Tag \texttt{v1.0}):}\\
+  {\small\url{https://github.com/bayybrigas04/Tugas-Besar-Deep-Learning/tree/v1.0}}
+\end{itemize}
+
+% ===== Penggunaan Alat Bantu AI =====
+\section*{Penggunaan Alat Bantu AI}
+Dalam penyusunan tugas besar ini, tim memanfaatkan alat bantu kecerdasan buatan Antigravity secara terbatas untuk membantu penulisan dan \textit{debugging} kode \textit{notebook}, merapikan bahasa penulisan, serta menata format dokumen Latex. Perancangan eksperimen, eksekusi pelatihan model di Google Colab, verifikasi metrik evaluasi, analisis hasil, serta penarikan kesimpulan dikerjakan sepenuhnya oleh dan menjadi tanggung jawab tim penulis. Seluruh angka, tabel, dan grafik dalam laporan ini bersumber langsung dari keluaran \textit{notebook} eksperimen pada repositori.
+
+% ===== Pernyataan =====
+\section*{Pernyataan}
+Dengan ini kami menyatakan bahwa laporan tugas besar yang kami susun ini merupakan hasil karya kami sendiri, bukan saduran atau terjemahan dari karya orang lain, dan bebas dari tindakan plagiasi.
+
+\vspace{10pt}
+{\raggedright
+\noindent Lampung Selatan, 17 Desember 2026 \\[8pt]
+\noindent Ttd, \\[28pt]
+\noindent Bayu Brigas Novaldi (123140072), Silvia (123140133), Rifka Priseilla Br Silitonga (123140024), dan Martino Kelvin (123140165)\par}
+
+\end{document}
