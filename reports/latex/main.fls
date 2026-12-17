@@ -212,6 +212,7 @@ INPUT .\main.out
 OUTPUT main.out
 INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-Regular-tlf-t1.tfm
 INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-Bold-tlf-t1.tfm
+INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-BoldItalic-tlf-t1.tfm
 INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-Regular-tlf-t1.tfm
 INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-Bold-tlf-t1.tfm
 INPUT D:\MiXTeX\fonts\tfm\public\newtx\ntx-BoldItalic-tlf-t1.tfm

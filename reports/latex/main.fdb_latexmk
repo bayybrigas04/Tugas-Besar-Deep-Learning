@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1797482447.6189 "d:/Kuliah/Semester 7/Deep Learning/Tugas Besar/reports/latex/main.tex" "main.pdf" "main" 1797482451.33382 0
+["pdflatex"] 1797484824.79195 "d:/Kuliah/Semester 7/Deep Learning/Tugas Besar/reports/latex/main.tex" "main.pdf" "main" 1797484828.2177 0
   "C:/Users/Lenovo/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1797406769 164858 1926c8d7bd1823f0c8393a5c0272d2d9 ""
   "C:/Users/Lenovo/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1792917711 13316656 9afc990220763feb39540b0d2534f91b ""
   "D:/MiXTeX/fonts/enc/dvips/newtx/ntx-ec-tlf-pc.enc" 1736607166 3136 bbe665bd0bb471a2da1e8fd326cff9fa ""
@@ -148,16 +148,16 @@
   "D:/MiXTeX/tex/latex/xpatch/xpatch.sty" 1585221260 8510 7803f78066c4f9d008405191a4b43073 ""
   "D:/MiXTeX/tex/latex/xstring/xstring.sty" 1693735632 123 a302f2c651a95033260db60e51527ae8 ""
   "D:/MiXTeX/tex/latex/xurl/xurl.sty" 1641733940 4675 e4b8c405820368c2dfb03526e16d725a ""
-  "d:/Kuliah/Semester 7/Deep Learning/Tugas Besar/reports/latex/main.tex" 1797482443 51420 3754814927d524fef424401f884911d5 ""
+  "d:/Kuliah/Semester 7/Deep Learning/Tugas Besar/reports/latex/main.tex" 1797484823 51476 1efb63af093eb6e5609eaa5d65e215cb ""
   "figures/fig1_data_distribution.png" 1797217799 37310 406eb8421bee0552e275df37cffa1c2a ""
   "figures/fig2_baseline_training.png" 1797217799 55668 cd983b835ebfddbe999ec01bbc098162 ""
   "figures/fig3_baseline_cm.png" 1797217799 35412 7b2e3900c0fc7b140b998593fda7d4f8 ""
   "figures/fig4_cm_e1c_vs_e3.png" 1797217799 33951 a96878821c78a6a3668e82017ea0b8ee ""
   "figures/fig5_synthesis_bar.png" 1797217799 123151 4429e36c6a86b8b18eeadfd984532192 ""
   "figures/fig6_val_f1_epochs.png" 1797217799 166098 c7ac7f968498bca8a2f51a7a96238025 ""
-  "main.aux" 1797482450 9993 0456c0ad20fe379d9c9738ff6ac735c2 "pdflatex"
-  "main.out" 1797482450 4752 9fdb80ff9629af1eb0c63668a7610f80 "pdflatex"
-  "main.tex" 1797482443 51420 3754814927d524fef424401f884911d5 ""
+  "main.aux" 1797484827 9993 0456c0ad20fe379d9c9738ff6ac735c2 "pdflatex"
+  "main.out" 1797484827 4752 9fdb80ff9629af1eb0c63668a7610f80 "pdflatex"
+  "main.tex" 1797484823 51476 1efb63af093eb6e5609eaa5d65e215cb ""
   (generated)
   "main.aux"
   "main.log"
