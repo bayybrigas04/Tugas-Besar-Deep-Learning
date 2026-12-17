@@ -4,6 +4,8 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Transformers](https://img.shields.io/badge/HuggingFace-IndoBERT--base--p1-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/indobenchmark/indobert-base-p1)
 [![IEEE COSITE 2023](https://img.shields.io/badge/Paper-IEEE%20COSITE%202023-00629B)](https://doi.org/10.1109/COSITE60233.2023.10249811)
+[![YouTube](https://img.shields.io/badge/YouTube-Video%20Presentasi-FF0000?logo=youtube&logoColor=white)](https://youtu.be/me3q0_qC2bA)
+[![Google Drive](https://img.shields.io/badge/Google%20Drive-Laporan%20Proyek-4285F4?logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/1StOf3K-Skb-GovmaidUk_gsDzq_zWuGs?usp=drive_link)
 
 Repositori **Tugas Besar Deep Learning** (Program Studi Teknik Informatika, Institut Teknologi Sumatera) yang mereplikasi paper rujukan **Richard et al. (2023)** untuk klasifikasi 5 emosi dasar Shaver pada ulasan produk marketplace Indonesia (**PRDECT-ID**), lalu mengembangkannya melalui tiga tahap *ablation study* berantai (**B0 → E1 → E2 → E3**) beserta evaluasi ***rollback* adaptif (`E3_E1c`)**.
 
@@ -12,6 +14,10 @@ Repositori **Tugas Besar Deep Learning** (Program Studi Teknik Informatika, Inst
 > *Emotion Recognition Model using Product Review from Indonesia Marketplace.*  
 > 2023 2nd International Conference on Computer System, Information Technology, and Electrical Engineering (COSITE), IEEE.  
 > DOI: [`10.1109/COSITE60233.2023.10249811`](https://doi.org/10.1109/COSITE60233.2023.10249811)
+
+> **Video Presentasi & Laporan:**  
+> - **Video Presentasi (YouTube):** [https://youtu.be/me3q0_qC2bA](https://youtu.be/me3q0_qC2bA)  
+> - **Laporan Proyek (Google Drive):** [Folder Laporan Google Drive](https://drive.google.com/drive/folders/1StOf3K-Skb-GovmaidUk_gsDzq_zWuGs?usp=drive_link)
 
 ---
 
